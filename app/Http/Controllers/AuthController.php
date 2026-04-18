@@ -45,20 +45,18 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        // 1. Validasi Input
         $validator = Validator::make($request->all(), [
-            'tenant_id' => 'required|exists:tenants,id', // Harus terhubung ke tenant yang ada
+            'tenant_id' => 'required|exists:tenants,id',
             'name'      => 'required|string|max:255',
             'email'     => 'required|string|email|max:255|unique:users',
             'password'  => 'required|string|min:6|confirmed',
-            'role'      => 'required|in:admin,editor,viewer', // Validasi enum role
+            'role'      => 'required|in:admin,editor,viewer',
         ]);
 
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // 2. Buat User Baru
         $user = User::create([
             'tenant_id' => $request->tenant_id,
             'name'      => $request->name,
@@ -67,7 +65,6 @@ class AuthController extends Controller
             'role'      => $request->role,
         ]);
 
-        // 3. Generate Token Otomatis (Opsional, agar user langsung login)
         $token = JWTAuth::fromUser($user);
 
         return response()->json([

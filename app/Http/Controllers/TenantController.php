@@ -38,7 +38,6 @@ class TenantController extends Controller
 
     public function index()
     {
-        // Mengambil semua tenant (biasanya untuk Super Admin)
         return response()->json(Tenant::all());
     }
 }
